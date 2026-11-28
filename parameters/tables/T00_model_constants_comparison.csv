@@ -16,3 +16,8 @@ isolation_loss_freight,n/a (wage proxy),-,FAF5 value/ton x payload x daily share
 construction_escalation,3.3,%/yr (ONS UK),NHCCI index (quarterly),index,index from source year,FHWA NHCCI https://www.fhwa.dot.gov/policy/otps/nhcci,ADOPT
 effective_assignment_hours,24,h/day,10-24 (SA range; K~0.08-0.12),h/day,h/day,FHWA HPMS K-factors,SA_FACTOR
 weekday_truck_factor,n/a (uniform 365),-,1.0-1.2,dimensionless,dimensionless,State count programs; traffic monitoring literature,SA_FACTOR
+worked_hours_per_day_weekday,n/a,-,8.02,h/day,h/day,BLS ATUS 2025 Table 4 (employed people who worked on an average weekday; released 2026-06-25; verified 2026-11-28 against bls.gov/news.release/atus.t04.htm; all days 7.66; full-time 8.07; full-time weekdays 8.45; part-time 5.36),ADOPT_CANDIDATE
+atrus_cost_per_mile_total_2025,n/a,-,2.336,USD/mile (2025 dollars),USD/mile,ATRI Operational Costs of Trucking 2026 Update press release 2026-07-15 (verified 2026-11-28; non-fuel 1.854; fuel by difference 0.482 is derived not stated),VERIFIED_PRESS_RELEASE
+atri_cost_per_hour,n/a,-,,USD/h,USD/h,ATRI 2026 report (registration required). Per-hour totals and the driver vs vehicle split are NOT on the press release; secondary reports of 106.69 incl fuel and 84.68 excl fuel are unverified and must not be registered,PENDING_PRIMARY
+freight_isolation_hours_lost,n/a,-,8|10|11 (scenarios),h/truck-day,h/truck-day,FMCSA hours of service: 11 h driving and 14 h window per day; observed long-haul driving hours not yet sourced,SCENARIO_NOT_SOURCED
+inventory_carrying_rate,n/a,-,,fraction/yr,fraction/yr,Needs an authoritative source (FHWA Freight BCA white paper Appendix 1 gives the method only),PENDING
