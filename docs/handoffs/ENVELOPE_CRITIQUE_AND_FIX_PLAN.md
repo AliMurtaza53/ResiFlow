@@ -79,3 +79,23 @@ Verified: freight rerouting in the combined run is 15.3 M (304), 14.7 M (502), 7
 | 9 | Connector sensitivity (separate agent, see CONNECTOR_SENSITIVITY_AGENT_PROMPT.md) | bounded, 1 week | none | go/no-go gate in the prompt |
 
 Do not push or merge `viz/envelope-panels` until items 1, 3 and 6 are done.
+
+## Progress 2026-11-28: items 1, 3, 6
+
+### Item 1: passenger rerouting plateau is a baseline-delivery artifact (diagnosed; fix proposed, not applied)
+Script `scripts/diagnostics/rerouting_noise_probe.py`; Hopper jobs 4002154 and 4002160; output `rerouting_matched_passenger.csv` (copy in `results/viz/envelope_pull/` on the viz branch). For recovered days the event solve and the "baseline re-solve of the same disrupted demand" use the same graph and demand.
+- Freight: per-OD costs identical to 1e-9 (Harvey day 14), so the freight solve is deterministic and freight rerouting is clean.
+- Passenger Harvey day 14: event delivers 1,655,531 vehicles, baseline re-solve delivers 1,227,734 (74%) on the same ODs; "rerouting" of 44.2 M/day is the cost of the 427,796 extra vehicles. Sandy day 7 to 90: 2.507 M vs 2.043 M delivered. Cascadia landslide day 7 on: 0.995 M vs 0.801 M. Elliott day 7 on: 3.796 M vs 3.400 M. Jonas and the New Madrid landslide deliver equal flow and are clean.
+- Matched-flow estimator (sum over ODs of min(flow_e, flow_b) x change in unit cost): at recovered days it is about zero (Harvey day 14 -0.4 M, Sandy -0.7 M, Cascadia landslide -0.1 M, Elliott -0.1 M per day) where the reported value is 13 to 44 M per day. Day 0 is mostly unaffected (flows equal), except 502 (38.4 M matched vs 52.2 M reported) and Elliott day 0 (49.3 vs 50.3 M).
+- Effect on days 0 to 14 passenger rerouting (trapezoid, my arithmetic from the matched series, M USD): Harvey 350 -> about 166, Sandy 328 -> about 56, Cascadia landslide 322 -> about 133, Elliott 352 -> about 173, Jonas 183 -> 183 (unchanged), New Madrid landslide about 1. The near-constant 320 to 350 M was mostly the baseline under-delivering.
+- Cause of the baseline shortfall: not investigated beyond the delivered flow. The baseline re-solve likely hits the iteration cap with congestion isolation (Stage 1 passenger baseline delivers 87.4% at iteration 15) while the event solve ends with all flow delivered. This is item 8 (passenger convergence).
+- Not applied to the figures: combined runs (RQ1 totals, RQ2 interaction) need the same treatment on `odpfc_combined_*`, whose rows are PCE-weighted and mixed; the passenger-only series can be swapped in once the owner agrees.
+
+### Item 3: Elliott and Jonas closures (profile only; sensitivity not yet run)
+Script `scripts/diagnostics/winter_closure_profile.py`; job 4002170 (output `winter_closure_4002170.out` on Hopper).
+- Elliott: 213,860 of 487,394 links (43.9%) carry a winter damage level (157,662 minor, 41,576 moderate, 11,358 extensive, 3,264 severe). Of these, 56,189 are motorway links (ramps) and 98,098 primary roads. Thresholds in the data: minor 0 to 102 mm snow depth, moderate 102 to 305 mm, extensive 305 to 457 mm, severe over 457 mm (up to 2,508 mm). Only 81 links carry `winter_peak_closure_flag`. No link has zero capacity in the saved Stage 2 table, so the day-0 isolation of 22.5 M trips comes from Stage 4 treatment of the damage levels, not a capacity of zero here (not yet traced).
+- Jonas: 11,846 links (2.4%), 8,640 in VA and 2,109 in WV; 2,810 severe (depth over 457 mm up to 781 mm). 22 flagged closures.
+- Depth vs rate: `T19_winter_speed_closure_crosswalk.csv` states that its depth-to-speed and closure mapping is a crosswalk, not a sourced curve, because every empirical study predicts loss from precipitation rate or pavement state, never accumulated depth. That is the most likely origin of the Elliott result. Next: trace which damage levels Stage 4 closes on day 0, list the most-isolated origin counties, and run the winter depth-floor sensitivity (owner picks the floor).
+
+### Item 6: units and dollar year (done in the figures)
+All envelope figures now use millions of dollars with thousands separators. Axis label is "Millions of dollars (mixed price years)": the old "2023" label was wrong. Components: direct damage is escalated by NHCCI to the latest quarter (2026 Q1 in `NHCCI_20260922.csv`); travel time and fuel use USDOT and EIA values whose edition is still unpinned (T00 `ADOPT_PENDING_EDITION_PIN`, years about 2022 to 2024); the new isolation wage is 2025. A single price year needs the VOT edition pinned and a CPI path chosen; not done.
