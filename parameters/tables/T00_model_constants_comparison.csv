@@ -12,7 +12,7 @@ fuel_price_diesel,1.40,GBP/L,0.99,USD/L,USD/L,EIA annual retail average,ADOPT_PE
 closure_depth_car,30 (ensemble 15/30/60),cm,30 (ensemble 15/30/60),cm,cm,Pregnolato et al. 2017; NWS 12-in guidance,ADOPTED
 closure_depth_truck,n/a (car value used),cm,60,cm,cm,Kramer et al. 2016 (~50-60 cm truck fording),CANDIDATE_NEW
 isolation_loss_passenger,17.69x7=123.8/day,GBP/worker-day,280 (35/hr x 8 h),USD/worker-day,USD/worker-day,BLS CES mean hourly earnings ~USD35 (2024),VERIFY_EXACT
-isolation_loss_freight,n/a (wage proxy),-,FAF5 value/ton x payload x daily share,USD/truck-day,USD/truck-day,FAF5 commodity value; USDOT BCA freight appendix,METHOD_DECISION_ADVISOR
+isolation_loss_freight,n/a (wage proxy),-,FAF5 value/ton x payload x daily share,USD/truck-day,USD/truck-day,"FAF5 commodity value; USDOT BCA freight appendix. 2026-11-28: no truck $/h or driver cost in any T table; cargo $/ton only in results/viz/FAF5_SCTGG5_USD_PER_TON.md; ATRI 65/85/115 $/h unsourced; see docs/handoffs/ISOLATION_COST_RESEARCH_PROMPT.md",METHOD_DECISION_ADVISOR
 construction_escalation,3.3,%/yr (ONS UK),NHCCI index (quarterly),index,index from source year,FHWA NHCCI https://www.fhwa.dot.gov/policy/otps/nhcci,ADOPT
 effective_assignment_hours,24,h/day,10-24 (SA range; K~0.08-0.12),h/day,h/day,FHWA HPMS K-factors,SA_FACTOR
 weekday_truck_factor,n/a (uniform 365),-,1.0-1.2,dimensionless,dimensionless,State count programs; traffic monitoring literature,SA_FACTOR
