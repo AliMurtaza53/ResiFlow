@@ -1192,6 +1192,15 @@ def main(
                 chunk_size = max(1, total_disrupted // n_chunk)
             logging.info(f"disrupted_od size: {total_disrupted}")
             logging.info(f"chunk_size: {chunk_size}")
+            # Freight-only runs close and cap flooded links at the heavy-truck depth
+            # threshold (max_speed_truck, 60 cm, Kramer et al. 2016); every other case
+            # keeps the shared car threshold (max_speed, 30 cm).
+            _closure_col = (
+                "max_speed_truck"
+                if demand_case() == "freight" and "max_speed_truck" in road_links.columns
+                else "max_speed"
+            )
+            logging.info(f"flood closure column: {_closure_col}")
 
             # create Duckdb to store mid-outputs
             conn = duckdb.connect(db_path)
@@ -1210,16 +1219,16 @@ def main(
                 if chunk.empty:
                     continue
                 link_cols = ["e_id", "acc_capacity"]
-                if "max_speed" in road_links.columns:
-                    link_cols.append("max_speed")
+                if _closure_col in road_links.columns:
+                    link_cols.append(_closure_col)
                 chunk = chunk.merge(
                     road_links[link_cols],
                     how="left",
                     left_on="flood_links",
                     right_on="e_id",
                 )
-                if "max_speed" in chunk.columns:
-                    closed = pd.to_numeric(chunk["max_speed"], errors="coerce").fillna(999) <= 0
+                if _closure_col in chunk.columns:
+                    closed = pd.to_numeric(chunk[_closure_col], errors="coerce").fillna(999) <= 0
                     chunk.loc[closed, "acc_capacity"] = 0
                 od_df = chunk.groupby(by=["od_id"])["acc_capacity"].min().reset_index()
                 if first:
@@ -1534,17 +1543,17 @@ def main(
                 gate_tier = flood_residual_speed_gate(event_day)
                 if gate_tier == "all":
                     road_links["acc_speed"] = road_links[
-                        ["acc_speed", "max_speed"]
+                        ["acc_speed", _closure_col]
                     ].min(axis=1)
                 elif gate_tier == "intermediate_and_deep":
                     mask = road_links["flood_depth_max"] > gate_intermediate
                     road_links.loc[mask, "acc_speed"] = road_links.loc[
-                        mask, ["acc_speed", "max_speed"]
+                        mask, ["acc_speed", _closure_col]
                     ].min(axis=1)
                 elif gate_tier == "deep_only":
                     mask = road_links["flood_depth_max"] > gate_deep
                     road_links.loc[mask, "acc_speed"] = road_links.loc[
-                        mask, ["acc_speed", "max_speed"]
+                        mask, ["acc_speed", _closure_col]
                     ].min(axis=1)
                 # gate_tier == "none": fully restored, no restriction.
 
